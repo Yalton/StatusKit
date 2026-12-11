@@ -20,6 +20,9 @@ public readonly record struct StatusResolution(
 /// </remarks>
 public static class StatusResolver
 {
+    // The first use of any kit type prints the liveness marker.
+    static StatusResolver() => KitLive.Announce();
+
     /// <summary>
     /// Walk the target's active effects against the rules. Each incoming stack is consumed by
     /// one existing stack of any element that cancels it, cheapest-first through the list,

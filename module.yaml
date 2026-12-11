@@ -1,0 +1,20 @@
+name: StatusKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Elemental status effects: cancellation, amplification and per-attacker application cooldowns."
+replaces:
+  - "elemental status effects like burn, poison or freeze"
+  - "statuses that cancel or amplify each other"
+  - "stacking status effects"
+  - "limiting how often one attacker can apply an element"
+install: "git submodule add git@repo.billbert.co:artifactory/StatusKit.git addons/StatusKit"
+setup: []
+entry:
+  - "StatusRules"
+  - "StatusResolver.Resolve"
+  - "ElementIcdLanes"
+  - "IStatusStack"
+liveness: "[StatusKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../StatusKit.demo -- --smoke"

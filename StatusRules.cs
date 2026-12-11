@@ -18,6 +18,9 @@ namespace StatusKit;
 /// </remarks>
 public sealed class StatusRules
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public StatusRules() => KitLive.Announce();
+
     private readonly Dictionary<(int Incoming, int Existing), InteractionRule> _cancellations = new();
     private readonly Dictionary<(int Incoming, int Existing), StatusAmplifier> _amplifiers = new();
 

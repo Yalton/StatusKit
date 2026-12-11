@@ -12,6 +12,9 @@ namespace StatusKit;
 /// </remarks>
 public static class ElementalPreset
 {
+    // The first use of any kit type prints the liveness marker.
+    static ElementalPreset() => KitLive.Announce();
+
     public const int None = 0;
     public const int Fire = 1;
     public const int Ice = 2;

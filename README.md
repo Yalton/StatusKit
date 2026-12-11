@@ -17,30 +17,55 @@ Dependency-free, and entirely Godot-free in fact — nothing in the module has
 | `StatusResolver.cs` | Pure `Resolve()` and `ResolveAmplifier()`, plus `StatusResolution`. |
 | `ElementIcdLanes.cs` | Per-(attacker, element) re-application cooldown lanes. |
 | `ElementalPreset.cs` | A worked Fire/Ice/Shock/Wet rule set, as an example. |
+| `KitLive.cs` | Prints the `[StatusKit] live` marker once per process. |
 
-No `Log.cs`: nothing here logs. Same call as `DamageKit` and `RngKit`.
+No `Log.cs`: the only output is the one-time liveness marker. Same call as `DamageKit` and `RngKit`.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/StatusKit.git addons/StatusKit
+git submodule add git@repo.billbert.co:artifactory/StatusKit.git addons/StatusKit
 ```
 
-Or copy the folder into `res://addons/StatusKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/StatusKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/StatusKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Define your element ids, build the rules once,
+and resolve each status application against the target's current effects:
+
+```csharp
+using System.Collections.Generic;
+using Godot;
+using StatusKit;
+
+public partial class StatusTarget : Node
+{
+    private const int Bleed = 1, Poison = 2, Corrode = 3;
+
+    private static readonly StatusRules Rules = new StatusRules()   // prints "[StatusKit] live" once
+        .SetMutualCancellation(Bleed, Corrode, InteractionRule.CancelStackForStack);
+
+    private readonly List<IStatusStack> _effects = new();
+
+    public void ApplyPoison(int stacks)
+    {
+        var resolution = StatusResolver.Resolve(Rules, _effects, Poison, stacks);
+        GD.Print($"{resolution.RemainingStacks} poison stacks land");
+    }
+}
+```
+
+Running the game prints `[StatusKit] live` once, when the first kit object is
+created or `StatusResolver` or `ElementalPreset` is first used. The kit has no
+Godot dependency, so it writes the marker with `System.Console.WriteLine`, which
+lands on the same stdout as `GD.Print`.
 
 ## Setup
 
-No autoload, no scene. Copy/clone the folder to `res://addons/StatusKit/`.
+No autoload, no scene. Install the submodule (see Install).
 
 Elements are plain `int` ids that **you** define — the module never names Fire or
 Ice. `0` is reserved for "no element" and is always skipped.

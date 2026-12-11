@@ -19,6 +19,9 @@ namespace StatusKit;
 /// </remarks>
 public sealed class ElementIcdLanes
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public ElementIcdLanes() => KitLive.Announce();
+
     private readonly Dictionary<(int AttackerId, int Element), double> _lastApply = new();
 
     /// <summary>
